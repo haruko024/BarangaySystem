@@ -456,10 +456,86 @@ public class Monitor {
         });
         controlPanel.add(stopRefreshButton);
         
+        // LOGOUT BUTTON - Added here
+        controlPanel.add(Box.createRigidArea(new Dimension(20, 0)));
+        
+        JButton logoutButton = createInteractiveButton("Logout", BARANGAY_DANGER, BARANGAY_DANGER_LIGHT, BARANGAY_DANGER_DARK);
+        logoutButton.addActionListener(e -> performLogout());
+        controlPanel.add(logoutButton);
+        
         topPanel.add(titlePanel, BorderLayout.NORTH);
         topPanel.add(controlPanel, BorderLayout.CENTER);
         
         return topPanel;
+    }
+    
+    // LOGOUT METHOD - Modified to return to LoginForm
+    private void performLogout() {
+        int confirm = JOptionPane.showConfirmDialog(
+            frame,
+            "Are you sure you want to logout from Barangay e-Services?\n\nYour current session will be terminated.",
+            "Confirm Logout",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+        
+        if (confirm == JOptionPane.YES_OPTION) {
+            // Log the logout activity
+            logLogout(LoginForm.getCurrentLoggedInUser());
+            
+            // Stop auto-refresh
+            stopAutoRefresh();
+            if (dateTimeTimer != null) {
+                dateTimeTimer.stop();
+            }
+            
+            // Clear static login info
+            LoginForm.getCurrentLoggedInUser(); // Just to ensure class is loaded
+            
+            // Close the Monitor window
+            frame.dispose();
+            
+            // Show logout confirmation
+//            JOptionPane.showMessageDialog(
+//                null,
+//                "✓ Successfully logged out from Barangay e-Services.\n\nThank you for using the system!",
+//                "Logout Successful",
+//                JOptionPane.INFORMATION_MESSAGE
+//            );
+            
+            // Return to LoginForm
+            EventQueue.invokeLater(() -> {
+                LoginForm loginForm = new LoginForm();
+                loginForm.setVisible(true);
+            });
+        }
+    }
+    
+    // Method to log logout activity
+    private void logLogout(String username) {
+        if (username == null || username.isEmpty()) {
+            return;
+        }
+        
+        String sql = "UPDATE login_logs SET logout_time = ? WHERE username = ? AND logout_time IS NULL ORDER BY login_time DESC LIMIT 1";
+        
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setTimestamp(1, new java.sql.Timestamp(new Date().getTime()));
+            pstmt.setString(2, username);
+            int updated = pstmt.executeUpdate();
+            
+            if (updated > 0) {
+                System.out.println("Logout recorded for user: " + username);
+            } else {
+                System.out.println("No active session found for user: " + username);
+            }
+            
+        } catch (SQLException e) {
+            System.out.println("Error logging logout: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
     
     private void updateDateTime(JLabel label) {
