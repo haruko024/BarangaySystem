@@ -81,21 +81,6 @@ public class Monitor {
     private static final Color LIGHT_ALT_ROW = new Color(245, 242, 235);
 
     public static void main(String[] args) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            UIManager.put("OptionPane.messageFont", new Font("Dialog", Font.PLAIN, 15));
-            UIManager.put("OptionPane.buttonFont", new Font("Dialog", Font.PLAIN, 14));
-            UIManager.put("TextField.font", new Font("Dialog", Font.PLAIN, 14));
-            UIManager.put("TextArea.font", new Font("Dialog", Font.PLAIN, 14));
-            UIManager.put("ComboBox.font", new Font("Dialog", Font.PLAIN, 13));
-            UIManager.put("Label.font", new Font("Dialog", Font.PLAIN, 14));
-            UIManager.put("Button.font", new Font("Dialog", Font.PLAIN, 13));
-            UIManager.put("Table.font", new Font("Dialog", Font.PLAIN, 13));
-            UIManager.put("TableHeader.font", new Font("Dialog", Font.BOLD, 14));
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        
         EventQueue.invokeLater(() -> {
             try {
                 Monitor window = new Monitor();
@@ -469,7 +454,7 @@ public class Monitor {
         return topPanel;
     }
     
-    // LOGOUT METHOD - Modified to return to LoginForm
+    // LOGOUT METHOD - Launches LoginForm
     private void performLogout() {
         int confirm = JOptionPane.showConfirmDialog(
             frame,
@@ -489,28 +474,25 @@ public class Monitor {
                 dateTimeTimer.stop();
             }
             
-            // Clear static login info
-            LoginForm.getCurrentLoggedInUser(); // Just to ensure class is loaded
-            
             // Close the Monitor window
             frame.dispose();
             
             // Show logout confirmation
-//            JOptionPane.showMessageDialog(
-//                null,
-//                "✓ Successfully logged out from Barangay e-Services.\n\nThank you for using the system!",
-//                "Logout Successful",
-//                JOptionPane.INFORMATION_MESSAGE
-//            );
+            JOptionPane.showMessageDialog(
+                null,
+                "✓ Successfully logged out from Barangay e-Services.\n\nThank you for using the system!",
+                "Logout Successful",
+                JOptionPane.INFORMATION_MESSAGE
+            );
             
-            // Return to LoginForm
+            // Launch the login screen
             EventQueue.invokeLater(() -> {
                 LoginForm loginForm = new LoginForm();
                 loginForm.setVisible(true);
             });
         }
     }
-    
+
     // Method to log logout activity
     private void logLogout(String username) {
         if (username == null || username.isEmpty()) {
@@ -537,7 +519,7 @@ public class Monitor {
             e.printStackTrace();
         }
     }
-    
+
     private void updateDateTime(JLabel label) {
         SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, MMMM d, yyyy | hh:mm a");
         label.setText(dateFormat.format(new Date()));
@@ -838,26 +820,10 @@ public class Monitor {
     }
     
     private void showProfessionalDialog(String title, String message, int type) {
-        UIManager.put("OptionPane.background", LIGHT_BG);
-        UIManager.put("Panel.background", LIGHT_BG);
-        UIManager.put("OptionPane.messageForeground", LIGHT_TEXT);
-        
         JOptionPane optionPane = new JOptionPane(message, type);
         optionPane.setFont(new Font("Dialog", Font.PLAIN, 14));
         
         JDialog dialog = optionPane.createDialog(frame, title);
-        
-        for (Component comp : optionPane.getComponents()) {
-            if (comp instanceof JButton) {
-                JButton btn = (JButton) comp;
-                btn.setFont(new Font("Dialog", Font.BOLD, 13));
-                btn.setBackground(BARANGAY_INFO);
-                btn.setForeground(Color.WHITE);
-                btn.setFocusPainted(false);
-                btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            }
-        }
-        
         dialog.setVisible(true);
     }
     
